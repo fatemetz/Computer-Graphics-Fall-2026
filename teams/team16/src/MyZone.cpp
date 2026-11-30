@@ -1,6 +1,7 @@
 
 #include <citylab/CityLab.h>
 #include <cmath>
+#include "stations/Station.h"
 
 namespace team16 {
 using namespace citylab;
@@ -83,15 +84,6 @@ void drawCurvedPath(float cx, float cz,
 
     // Draw all building footprints.
     void drawStructures() const {
-
-        // ---------------------------------
-        // LOWER STATION
-        // Center: (0, 23)
-        // Size: 20 x 13
-        // ---------------------------------
-        glColor3f(0.48f, 0.51f, 0.56f);
-        drawRect(0.0f, 23.0f, 20.0f, 13.0f, 0.05f);
-
         // Lower station - right: Control and maintenance
         // Center: (18, 23)
         // Size: 12 x 10
@@ -104,14 +96,6 @@ void drawCurvedPath(float cx, float cz,
         glColor3f(0.35f, 0.59f, 0.68f);
         drawRect(-17.0f, 23.0f, 8.0f, 8.0f, 0.06f);
 
-
-        // ---------------------------------
-        // UPPER STATION
-        // Center: (0, -30)
-        // Size: 20 x 13
-        // ---------------------------------
-        glColor3f(0.48f, 0.51f, 0.56f);
-        drawRect(0.0f, -30.0f, 20.0f, 13.0f, 0.05f);
 
         // Upper station - left: Control and maintenance
         // Center: (-18, -30)
@@ -150,7 +134,9 @@ void drawCurvedPath(float cx, float cz,
     }
 
     // Draw pedestrian paths.
-    void drawPaths() const {
+    
+
+void drawPaths() const {
 
     glColor3f(0.68f, 0.68f, 0.65f);
 
@@ -165,48 +151,24 @@ void drawCurvedPath(float cx, float cz,
     drawRect(0.0f, 30.75f, 3.0f, 3.5f, 0.04f);
 
 
-    // =====================================
-    // 2. LOWER STATION CONNECTIONS
-    // =====================================
+    // 2. SIDE PERIMETER WALKWAYS
 
-    // Lower station to right control building
-    drawRect(11.0f, 23.0f, 2.0f, 3.0f, 0.04f);
+// Left perimeter walkway
+drawRect(-30.0f, 8.25f, 2.0f, 53.5f, 0.04f);
 
-    // Lower station to left restroom
-    drawRect(-11.5f, 23.0f, 3.0f, 2.0f, 0.04f);
+// Right perimeter walkway
+drawRect(30.0f, 8.25f, 2.0f, 53.5f, 0.04f);
 
 
     // =====================================
-    // 3. UPPER STATION CONNECTIONS
+    // 3. WAITING AREA SIDE CONNECTIONS
     // =====================================
 
-    // Upper station to left control building
-    drawRect(-11.0f, -30.0f, 2.0f, 3.0f, 0.04f);
+    // Left and right horizontal paths
+    drawRect(-19.0f, 37.0f, 18.0f, 2.0f, 0.04f);
+    drawRect(19.0f, 37.0f, 18.0f, 2.0f, 0.04f);
 
-    // Upper station to right restaurant
-    drawRect(11.0f, -30.0f, 2.0f, 3.0f, 0.04f);
-
-
-    // =====================================
-    // 4. SIDE WALKWAYS
-    // =====================================
-
-    // Left perimeter walkway
-    drawRect(-30.0f, 2.5f, 2.0f, 65.0f, 0.04f);
-
-    // Right perimeter walkway
-    drawRect(30.0f, 2.5f, 2.0f, 65.0f, 0.04f);
-
-
-    // =====================================
-    // 5. WAITING AREA SIDE CONNECTIONS
-    // =====================================
-
-    // Horizontal connections
-    drawRect(-20.0f, 37.0f, 16.0f, 2.0f, 0.04f);
-    drawRect(20.0f, 37.0f, 16.0f, 2.0f, 0.04f);
-
-    // Curved corners
+    // Existing curved corners - unchanged
     drawCurvedPath(-28.0f, 35.0f, 2.0f, 2.0f,
                    90.0f, 180.0f);
 
@@ -214,28 +176,46 @@ void drawCurvedPath(float cx, float cz,
                    90.0f, 0.0f);
 
 
-// =====================================
-// 6. UPPER STATION SIDE CONNECTIONS
-// =====================================
+    // =====================================
+    // 4. LOWER STATION BUILDING BRANCHES
+    // =====================================
 
-// Left connection to upper control building
-drawRect(-26.5f, -30.0f, 5.0f, 2.0f, 0.04f);
+    // Left restroom: branch from left entrance-side path
+    // Reaches the front entrance at z = 27
+    drawRect(-17.0f, 32.0f, 2.0f, 10.0f, 0.04f);
 
-// Right connection to upper restaurant
-drawRect(26.5f, -30.0f, 5.0f, 2.0f, 0.04f);
+    // Right control building: branch from right entrance-side path
+    // Reaches the front entrance at z = 28
+    drawRect(18.0f, 32.5f, 2.0f, 9.0f, 0.04f);
 
 
-// =====================================
-// 7. CURVED UPPER CORNERS
-// =====================================
+    // =====================================
+    // 5. UPPER STATION ELEVATOR ACCESS
+    // =====================================
 
-// Upper-left curved corner
-drawCurvedPath(-28.0f, -28.0f, 2.0f, 2.0f,
-               180.0f, 270.0f);
+// Upper station elevator access paths
+drawRect(-18.0f, -20.5f, 22.0f, 2.0f, 0.04f);
+drawRect( 18.0f, -20.5f, 22.0f, 2.0f, 0.04f);
 
-// Upper-right curved corner
-drawCurvedPath(28.0f, -28.0f, 2.0f, 2.0f,
-               270.0f, 360.0f);
+
+    // =====================================
+    // 6. UPPER STATION BUILDING BRANCHES
+    // =====================================
+
+    // Left control building: short branch from elevator access path
+    drawRect(-18.0f, -22.75f, 2.0f, 4.5f, 0.04f);
+
+    // Right restaurant: short branch from elevator access path
+    drawRect(18.0f, -22.75f, 2.0f, 4.5f, 0.04f);
+
+
+  // 7. UPPER CORNERS
+
+// Upper-left
+drawCurvedPath(-28.0f, -18.5f, 2.0f, 2.0f, 180.0f, 270.0f);
+
+// Upper-right
+drawCurvedPath(28.0f, -18.5f, 2.0f, 2.0f, 270.0f, 360.0f);
 }
 
     void drawScenery(const PlotInfo& plot) const {
@@ -247,6 +227,13 @@ drawCurvedPath(28.0f, -28.0f, 2.0f, 2.0f,
 
         // Public areas
         drawPublicAreas();
+
+        // Cable car stations
+        Station lowerStation(0.0f, 23.0f);
+        Station upperStation(0.0f, -30.0f);
+
+        lowerStation.draw();
+        upperStation.draw();
 
         // Buildings
         drawStructures();
@@ -260,6 +247,7 @@ drawCurvedPath(28.0f, -28.0f, 2.0f, 2.0f,
 
     GLuint scenery_ = 0;
 };
+
 
 } // namespace team16
 
