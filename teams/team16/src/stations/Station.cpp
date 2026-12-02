@@ -2,13 +2,21 @@
 #include "Station.h"
 #include <citylab/CityLab.h>
 
-constexpr float STATION_BASE_HEIGHT = 4.0f;
+constexpr float STATION_BASE_HEIGHT = 7.0f;
 constexpr float ELEVATOR_CABIN_HEIGHT = 2.0f;
 constexpr float ELEVATOR_SHAFT_CLEARANCE = 0.5f;
+
+constexpr float ORANGE_R = 0.88f;
+constexpr float ORANGE_G = 0.22f;
+constexpr float ORANGE_B = 0.08f;
 
 constexpr float ELEVATOR_TOP_HEIGHT =
     STATION_BASE_HEIGHT + ELEVATOR_CABIN_HEIGHT
     + ELEVATOR_SHAFT_CLEARANCE;
+
+    constexpr float METAL_R = 0.19f;
+    constexpr float METAL_G = 0.20f;
+    constexpr float METAL_B = 0.22f;
 
 namespace team16 {
 
@@ -80,7 +88,7 @@ void Station::drawSupportStructure() const {
     glPushMatrix();
     glTranslatef(x_, 0.0f, z_);
 
-    glColor3f(0.88f, 0.22f, 0.08f);
+glColor3f(ORANGE_R, ORANGE_G, ORANGE_B);
 
     // Six vertical support columns
     const float supportX[] = {-9.2f, 9.2f};
@@ -101,14 +109,16 @@ void Station::drawSupportStructure() const {
     }
 
     // Beams under the platform - front and back
-    for (float pz : {-5.8f, 5.8f}) {
-        drawBox(0.0f, 4.0f, pz, 19.0f, 0.5f, 0.55f);
-    }
+for (float pz : {-5.8f, 5.8f}) {
+    drawBox(0.0f, STATION_BASE_HEIGHT, pz,
+            19.0f, 0.5f, 0.55f);
+}
 
-    // Beams under the platform - left and right
-    for (float px : {-9.2f, 9.2f}) {
-        drawBox(px, 4.0f, 0.0f, 0.55f, 0.5f, 11.6f);
-    }
+// Beams under the platform - left and right
+for (float px : {-9.2f, 9.2f}) {
+    drawBox(px, STATION_BASE_HEIGHT, 0.0f,
+            0.55f, 0.5f, 11.6f);
+}
 
     glPopMatrix();
 }
@@ -117,7 +127,7 @@ void Station::drawElevators() const {
 
     const bool lowerStation = (z_ > 0.0f);
 
-    const float elevatorX[] = {-5.5f, 5.5f};
+    const float elevatorX[] = {-7.2f, 7.2f};
     const float elevatorZ = 9.5f;
 
     const float shaftWidth = 2.5f;
@@ -129,77 +139,180 @@ void Station::drawElevators() const {
 
     for (float ex : elevatorX) {
 
-        // =================================
-// 1. ACCESS BRIDGE TO THE STATION
-// =================================
+ 
+// =========================================
+// 1. FULLY ENCLOSED GLASS ACCESS BRIDGE
+// =========================================
+
+const float bridgeCenterZ = 6.825f;
+const float bridgeWidth = 2.5f;
+const float bridgeDepth = 2.85f;
+
+// Bridge floor
+const float bridgeFloorTop =
+    STATION_BASE_HEIGHT + 0.22f + 0.275f;
+
+// Glass roof just below the elevator top frame
+const float bridgeRoofY =
+    ELEVATOR_TOP_HEIGHT - 0.12f;
+
+// Glass wall dimensions
+const float bridgeWallHeight =
+    bridgeRoofY - bridgeFloorTop;
+
+const float bridgeWallCenterY =
+    (bridgeRoofY + bridgeFloorTop) / 2.0f;
+
+
+// -----------------------------------------
+// Bridge floor
+// -----------------------------------------
 
 glColor3f(0.38f, 0.41f, 0.45f);
 
-// Bridge floor: connects station wall to elevator shaft
 drawBox(
     ex,
-    4.22f,
-    6.825f,
-    2.5f,
+    STATION_BASE_HEIGHT + 0.22f,
+    bridgeCenterZ,
+    bridgeWidth,
     0.55f,
-    2.85f
+    bridgeDepth
 );
 
-// Glass safety railings
+
+// -----------------------------------------
+// Glass walls and glass roof
+// -----------------------------------------
+
 glEnable(GL_BLEND);
 glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 glDepthMask(GL_FALSE);
 
-glColor4f(0.65f, 0.88f, 0.95f, 0.35f);
+glColor4f(0.65f, 0.88f, 0.95f, 0.30f);
 
-// Left glass railing
+// Left glass wall
 drawBox(
     ex - 1.18f,
-    5.05f,
-    6.825f,
+    bridgeWallCenterY,
+    bridgeCenterZ,
     0.06f,
-    1.0f,
-    2.75f
+    bridgeWallHeight,
+    bridgeDepth
 );
 
-// Right glass railing
+// Right glass wall
 drawBox(
     ex + 1.18f,
-    5.05f,
-    6.825f,
+    bridgeWallCenterY,
+    bridgeCenterZ,
     0.06f,
-    1.0f,
-    2.75f
+    bridgeWallHeight,
+    bridgeDepth
 );
 
-glDepthMask(GL_TRUE);
-glDisable(GL_BLEND);
-
-// Orange corner posts and upper handrails
+// Glass roof
 glColor3f(0.88f, 0.22f, 0.08f);
 
+drawBox(
+    ex,
+    bridgeRoofY,
+    bridgeCenterZ,
+    bridgeWidth,
+    0.08f,
+    bridgeDepth
+);
+
+
+
+// =============================================
+// GLASS WALL ABOVE ELEVATOR ACCESS BRIDGE
+// WITH ORANGE METAL FRAME
+// =============================================
+
+const float upperWallBottom = ELEVATOR_TOP_HEIGHT;
+const float upperWallTop = STATION_BASE_HEIGHT + 5.5f;
+
+const float upperWallHeight = upperWallTop - upperWallBottom;
+const float upperWallCenterY =
+    (upperWallBottom + upperWallTop) / 2.0f;
+
+const float wallFrameThickness = 0.12f;
+const float wallFrameDepth = 0.14f;
+
+// Glass panel
+glColor4f(0.65f, 0.88f, 0.95f, 0.30f);
+
+drawBox(
+    ex, upperWallCenterY,
+    5.4f,
+    bridgeWidth, upperWallHeight, 0.06f
+);
+
+// Orange-red metal frame
+glColor3f(0.88f, 0.22f, 0.08f);
+
+// Left vertical frame
+drawBox(
+    ex - bridgeWidth / 2.0f,
+    upperWallCenterY,
+    5.4f,
+    wallFrameThickness,
+    upperWallHeight,
+    wallFrameDepth
+);
+
+// Right vertical frame
+drawBox(
+    ex + bridgeWidth / 2.0f,
+    upperWallCenterY,
+    5.4f,
+    wallFrameThickness,
+    upperWallHeight,
+    wallFrameDepth
+);
+
+// Bottom horizontal frame
+drawBox(
+    ex,
+    upperWallBottom,
+    5.4f,
+    bridgeWidth,
+    wallFrameThickness,
+    wallFrameDepth
+);
+
+// Top horizontal frame
+drawBox(
+    ex,
+    upperWallTop,
+    5.4f,
+    bridgeWidth,
+    wallFrameThickness,
+    wallFrameDepth
+);
+
+
+
+// -----------------------------------------
+// Orange-red bridge frame
+// -----------------------------------------
+
+glColor3f(0.88f, 0.22f, 0.08f);
+
+// Four vertical corner posts
 for (float dx : {-1.18f, 1.18f}) {
 
     for (float dz : {5.45f, 8.20f}) {
 
         drawBox(
             ex + dx,
-            5.05f,
+            bridgeWallCenterY,
             dz,
             0.13f,
-            1.1f,
+            bridgeWallHeight,
             0.13f
         );
     }
-
-    drawBox(
-        ex + dx,
-        5.62f,
-        6.825f,
-        0.13f,
-        0.12f,
-        2.85f
-    );
 }
 
         // =================================
@@ -257,9 +370,7 @@ glVertex3f(ex + 0.9f, shaftHeight, elevatorZ - hd);
         // Horizontal orange beams around the elevator shaft
 glColor3f(0.88f, 0.22f, 0.08f);
 
-const float horizontalLevels[] = {
-    1.5f, 3.0f, 4.5f, 6.0f
-};
+const float horizontalLevels[] = {2.0f, 5.0f, 8.0f};
 
 for (float y : horizontalLevels) {
 
@@ -318,7 +429,7 @@ drawBox(
         glColor3f(0.88f, 0.22f, 0.08f);
 
         // Cabin floor
-glColor3f(0.38f, 0.41f, 0.45f);
+    glColor3f(METAL_R, METAL_G, METAL_B);
 
 drawBox(
     ex,
@@ -332,7 +443,7 @@ drawBox(
                 elevatorZ, 1.9f, 0.12f, 1.9f);
 
         // Cabin vertical frames
-glColor3f(0.38f, 0.41f, 0.45f);
+    glColor3f(METAL_R, METAL_G, METAL_B);
 
 for (float dx : {-1.0f, 1.0f}) {
     for (float dz : {-1.0f, 1.0f}) {
@@ -650,84 +761,158 @@ void Station::drawColumns() const {
 
 
 
+
+
 void Station::drawWalls() const {
 
-    const bool lowerStation = (z_ > 0.0f);
+    // =============================================
+    // 1. DIMENSIONS
+    // =============================================
+
+    const float leftX  = -8.9f;
+    const float rightX =  8.9f;
+
+    const float bottomY = 0.5f;
+    const float topY    = 5.5f;
+
+    const float frontZ =  5.4f;
+    const float backZ  = -5.4f;
+
+    // Elevator centers and dimensions
+    const float elevatorInner = 5.95f;
+    const float elevatorOuter = 8.45f;
+
+    // Identify upper station
+    const bool isUpperStation = (z_ < 0.0f);
+
+    // Glass appearance
+    const float glassR = 0.65f;
+    const float glassG = 0.88f;
+    const float glassB = 0.95f;
+    const float glassA = 0.30f;
+
+    // Orange-red frame appearance
+    const float frameR = 0.88f;
+    const float frameG = 0.22f;
+    const float frameB = 0.08f;
 
     glPushMatrix();
     glTranslatef(x_, STATION_BASE_HEIGHT, z_);
 
-    // Glass appearance
+    // =============================================
+    // 2. GLASS PANEL HELPERS
+    // =============================================
+
+    auto glassFrontBack = [](float x1, float x2,
+                             float y1, float y2,
+                             float z) {
+
+        glVertex3f(x1, y1, z);
+        glVertex3f(x2, y1, z);
+        glVertex3f(x2, y2, z);
+        glVertex3f(x1, y2, z);
+    };
+
+    auto glassSide = [](float x,
+                        float z1, float z2,
+                        float y1, float y2) {
+
+        glVertex3f(x, y1, z1);
+        glVertex3f(x, y1, z2);
+        glVertex3f(x, y2, z2);
+        glVertex3f(x, y2, z1);
+    };
+
+    // =============================================
+    // 3. GLASS WALLS
+    // =============================================
+
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
 
-    glColor4f(0.65f, 0.88f, 0.95f, 0.30f);
+    glColor4f(glassR, glassG, glassB, glassA);
 
     glBegin(GL_QUADS);
 
-    // Left glass wall
-    glVertex3f(-8.9f, 0.5f, -5.4f);
-    glVertex3f(-8.9f, 0.5f,  5.4f);
-    glVertex3f(-8.9f, 5.5f,  5.4f);
-    glVertex3f(-8.9f, 5.5f, -5.4f);
+    // ---------------------------------------------
+    // LEFT SIDE WALL
+    // ---------------------------------------------
 
-    // Right glass wall
-    glVertex3f(8.9f, 0.5f,  5.4f);
-    glVertex3f(8.9f, 0.5f, -5.4f);
-    glVertex3f(8.9f, 5.5f, -5.4f);
-    glVertex3f(8.9f, 5.5f,  5.4f);
+    glassSide(
+        leftX,
+        backZ, frontZ,
+        bottomY, topY
+    );
 
-    // Front wall: elevator and entrance openings
+    // ---------------------------------------------
+    // RIGHT SIDE WALL
+    // ---------------------------------------------
 
-    // Far left panel
-    glVertex3f(-8.9f, 0.5f, 5.4f);
-    glVertex3f(-6.75f, 0.5f, 5.4f);
-    glVertex3f(-6.75f, 5.5f, 5.4f);
-    glVertex3f(-8.9f, 5.5f, 5.4f);
+    glassSide(
+        rightX,
+        backZ, frontZ,
+        bottomY, topY
+    );
 
-    // Between left elevator and central entrance
-    glVertex3f(-4.25f, 0.5f, 5.4f);
-    glVertex3f(-3.0f, 0.5f, 5.4f);
-    glVertex3f(-3.0f, 5.5f, 5.4f);
-    glVertex3f(-4.25f, 5.5f, 5.4f);
+    // ---------------------------------------------
+    // FRONT WALL
+    // ---------------------------------------------
 
-    // Between central entrance and right elevator
-    glVertex3f(3.0f, 0.5f, 5.4f);
-    glVertex3f(4.25f, 0.5f, 5.4f);
-    glVertex3f(4.25f, 5.5f, 5.4f);
-    glVertex3f(3.0f, 5.5f, 5.4f);
+    // Left panel
+    glassFrontBack(
+        leftX, -elevatorOuter,
+        bottomY, topY,
+        frontZ
+    );
 
-    // Far right panel
-    glVertex3f(6.75f, 0.5f, 5.4f);
-    glVertex3f(8.9f, 0.5f, 5.4f);
-    glVertex3f(8.9f, 5.5f, 5.4f);
-    glVertex3f(6.75f, 5.5f, 5.4f);
+    // Central panel:
+    // Present only in the lower station.
+    // Upper station stays open between elevators.
+    if (!isUpperStation) {
+        glassFrontBack(
+            -elevatorInner, elevatorInner,
+            bottomY, topY,
+            frontZ
+        );
+    }
 
-    // Back wall
-    if (lowerStation) {
+    // Right panel
+    glassFrontBack(
+        elevatorOuter, rightX,
+        bottomY, topY,
+        frontZ
+    );
 
-        // Lower station: keep the central cable-car passage open
+    // ---------------------------------------------
+    // BACK WALL
+    // ---------------------------------------------
 
-        // Left glass panel
-        glVertex3f(-8.9f, 0.5f, -5.4f);
-        glVertex3f(-3.0f, 0.5f, -5.4f);
-        glVertex3f(-3.0f, 5.5f, -5.4f);
-        glVertex3f(-8.9f, 5.5f, -5.4f);
+    if (isUpperStation) {
 
-        // Right glass panel
-        glVertex3f(3.0f, 0.5f, -5.4f);
-        glVertex3f(8.9f, 0.5f, -5.4f);
-        glVertex3f(8.9f, 5.5f, -5.4f);
-        glVertex3f(3.0f, 5.5f, -5.4f);
+        // Upper station: completely covered back wall
+        glassFrontBack(
+            leftX, rightX,
+            bottomY, topY,
+            backZ
+        );
 
     } else {
 
-        // Upper station: fully closed back wall
-        glVertex3f(-8.9f, 0.5f, -5.4f);
-        glVertex3f(8.9f, 0.5f, -5.4f);
-        glVertex3f(8.9f, 5.5f, -5.4f);
-        glVertex3f(-8.9f, 5.5f, -5.4f);
+        // Lower station: two side panels,
+        // central passage remains open.
+
+        glassFrontBack(
+            leftX, -elevatorInner,
+            bottomY, topY,
+            backZ
+        );
+
+        glassFrontBack(
+            elevatorInner, rightX,
+            bottomY, topY,
+            backZ
+        );
     }
 
     glEnd();
@@ -735,121 +920,220 @@ void Station::drawWalls() const {
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
 
-    // Orange-red metal frames
-    glColor3f(0.88f, 0.22f, 0.08f);
+    // =============================================
+    // 4. FRAME HELPERS
+    // =============================================
+
+    auto verticalFrame = [](float x, float y1,
+                            float y2, float z) {
+
+        const float t = 0.09f;
+
+        glVertex3f(x - t / 2, y1, z);
+        glVertex3f(x + t / 2, y1, z);
+        glVertex3f(x + t / 2, y2, z);
+        glVertex3f(x - t / 2, y2, z);
+    };
+
+    auto horizontalFrame = [](float x1, float x2,
+                              float y, float z) {
+
+        const float t = 0.10f;
+
+        glVertex3f(x1, y, z);
+        glVertex3f(x2, y, z);
+        glVertex3f(x2, y + t, z);
+        glVertex3f(x1, y + t, z);
+    };
+
+    // =============================================
+    // 5. ORANGE-RED METAL FRAMES
+    // =============================================
+
+    glColor3f(frameR, frameG, frameB);
 
     glBegin(GL_QUADS);
 
-    // Side wall vertical frames
+    // ---------------------------------------------
+    // SIDE WALL VERTICAL FRAMES
+    // ---------------------------------------------
+
     for (int i = 0; i <= 4; ++i) {
-        float z = -5.4f + i * 2.7f;
 
-        // Left
-        glVertex3f(-8.95f, 0.5f, z - 0.045f);
-        glVertex3f(-8.95f, 5.5f, z - 0.045f);
-        glVertex3f(-8.95f, 5.5f, z + 0.045f);
-        glVertex3f(-8.95f, 0.5f, z + 0.045f);
+        const float z = backZ + i * 2.7f;
 
-        // Right
-        glVertex3f(8.95f, 0.5f, z + 0.045f);
-        glVertex3f(8.95f, 5.5f, z + 0.045f);
-        glVertex3f(8.95f, 5.5f, z - 0.045f);
-        glVertex3f(8.95f, 0.5f, z - 0.045f);
+        // Left side
+        glVertex3f(leftX - 0.045f, bottomY, z - 0.045f);
+        glVertex3f(leftX + 0.045f, bottomY, z - 0.045f);
+        glVertex3f(leftX + 0.045f, topY, z - 0.045f);
+        glVertex3f(leftX - 0.045f, topY, z - 0.045f);
+
+        // Right side
+        glVertex3f(rightX - 0.045f, bottomY, z + 0.045f);
+        glVertex3f(rightX + 0.045f, bottomY, z + 0.045f);
+        glVertex3f(rightX + 0.045f, topY, z + 0.045f);
+        glVertex3f(rightX - 0.045f, topY, z + 0.045f);
     }
 
-    // Side wall horizontal frames
+    // ---------------------------------------------
+    // SIDE WALL HORIZONTAL FRAMES
+    // ---------------------------------------------
+
     for (float y : {0.55f, 5.45f}) {
 
-        glVertex3f(-8.95f, y, -5.4f);
-        glVertex3f(-8.95f, y + 0.10f, -5.4f);
-        glVertex3f(-8.95f, y + 0.10f, 5.4f);
-        glVertex3f(-8.95f, y, 5.4f);
+        // Left side
+        glVertex3f(leftX - 0.045f, y, backZ);
+        glVertex3f(leftX + 0.045f, y, backZ);
+        glVertex3f(leftX + 0.045f, y + 0.10f, backZ);
+        glVertex3f(leftX - 0.045f, y + 0.10f, backZ);
 
-        glVertex3f(8.95f, y, 5.4f);
-        glVertex3f(8.95f, y + 0.10f, 5.4f);
-        glVertex3f(8.95f, y + 0.10f, -5.4f);
-        glVertex3f(8.95f, y, -5.4f);
+        glVertex3f(leftX - 0.045f, y, frontZ);
+        glVertex3f(leftX + 0.045f, y, frontZ);
+        glVertex3f(leftX + 0.045f, y + 0.10f, frontZ);
+        glVertex3f(leftX - 0.045f, y + 0.10f, frontZ);
+
+        // Right side
+        glVertex3f(rightX - 0.045f, y, backZ);
+        glVertex3f(rightX + 0.045f, y, backZ);
+        glVertex3f(rightX + 0.045f, y + 0.10f, backZ);
+        glVertex3f(rightX - 0.045f, y + 0.10f, backZ);
+
+        glVertex3f(rightX - 0.045f, y, frontZ);
+        glVertex3f(rightX + 0.045f, y, frontZ);
+        glVertex3f(rightX + 0.045f, y + 0.10f, frontZ);
+        glVertex3f(rightX - 0.045f, y + 0.10f, frontZ);
     }
 
-    // Helper: vertical frame on front/back walls
-    auto verticalFrame = [](float x, float z) {
-        glVertex3f(x - 0.045f, 0.5f, z);
-        glVertex3f(x + 0.045f, 0.5f, z);
-        glVertex3f(x + 0.045f, 5.5f, z);
-        glVertex3f(x - 0.045f, 5.5f, z);
-    };
+    
+    // =============================================
+    // 6. FRONT WALL FRAMES
+    // =============================================
 
-    // Helper: horizontal frame on front/back walls
-    auto horizontalFrame = [](float x1, float x2, float y, float z) {
-        glVertex3f(x1, y, z);
-        glVertex3f(x2, y, z);
-        glVertex3f(x2, y + 0.10f, z);
-        glVertex3f(x1, y + 0.10f, z);
-    };
+    // Outer panel boundaries
+    verticalFrame(leftX, bottomY, topY, frontZ);
+    verticalFrame(-elevatorOuter, bottomY, topY, frontZ);
+    verticalFrame(-elevatorInner, bottomY, topY, frontZ);
+    verticalFrame(elevatorInner, bottomY, topY, frontZ);
+    verticalFrame(elevatorOuter, bottomY, topY, frontZ);
+    verticalFrame(rightX, bottomY, topY, frontZ);
 
-    // Front wall vertical frames: only where glass panels exist
-    const float frontFrames[] = {
-        -8.9f, -6.75f, -4.25f, -3.0f,
-         3.0f,  4.25f,  6.75f,  8.9f
-    };
+    // Left narrow panel horizontal frames
+    horizontalFrame(leftX, -elevatorOuter,
+                    0.55f, frontZ);
 
-    for (float x : frontFrames) {
-        verticalFrame(x, 5.45f);
-    }
+    horizontalFrame(leftX, -elevatorOuter,
+                    5.45f, frontZ);
 
-    // Front wall horizontal frames
-    const float frontPanels[][2] = {
-        {-8.9f, -6.75f},
-        {-4.25f, -3.0f},
-        {3.0f, 4.25f},
-        {6.75f, 8.9f}
-    };
+    // Central panel:
+    // Only the lower station has glass between elevators.
+    if (!isUpperStation) {
 
-    for (const auto& panel : frontPanels) {
-        horizontalFrame(panel[0], panel[1], 0.55f, 5.45f);
-        horizontalFrame(panel[0], panel[1], 5.45f, 5.45f);
-    }
+        const int centralSegments = 5;
 
-    // Back wall vertical frames
-    if (lowerStation) {
+        const float centralWidth =
+            (2.0f * elevatorInner) / centralSegments;
 
-        // Lower station: frames around the two panels only
-        const float backFrames[] = {
-            -8.9f, -6.2f, -3.0f,
-             3.0f,  6.2f,  8.9f
-        };
+        // Equally spaced vertical frames
+        for (int i = 1; i < centralSegments; ++i) {
 
-        for (float x : backFrames) {
-            verticalFrame(x, -5.45f);
+            const float x =
+                -elevatorInner + i * centralWidth;
+
+            verticalFrame(x, bottomY, topY, frontZ);
         }
 
-        // Horizontal frames on both sides of the cable passage
-        horizontalFrame(-8.9f, -3.0f, 0.55f, -5.45f);
-        horizontalFrame(-8.9f, -3.0f, 5.45f, -5.45f);
+        // Top and bottom horizontal frames
+        horizontalFrame(-elevatorInner, elevatorInner,
+                        0.55f, frontZ);
 
-        horizontalFrame(3.0f, 8.9f, 0.55f, -5.45f);
-        horizontalFrame(3.0f, 8.9f, 5.45f, -5.45f);
+        horizontalFrame(-elevatorInner, elevatorInner,
+                        5.45f, frontZ);
+    }
+
+    // Right narrow panel horizontal frames
+    horizontalFrame(elevatorOuter, rightX,
+                    0.55f, frontZ);
+
+    horizontalFrame(elevatorOuter, rightX,
+                    5.45f, frontZ);
+
+
+    // =============================================
+    // 7. BACK WALL FRAMES
+    // =============================================
+
+    if (isUpperStation) {
+
+        // -----------------------------------------
+        // UPPER STATION:
+        // Complete back wall divided into 7 equal
+        // glass sections.
+        // -----------------------------------------
+
+        const int backSegments = 7;
+
+        const float backWidth =
+            (rightX - leftX) / backSegments;
+
+        for (int i = 0; i <= backSegments; ++i) {
+
+            const float x = leftX + i * backWidth;
+
+            verticalFrame(x, bottomY, topY, backZ);
+        }
+
+        // Horizontal frames across the entire wall
+        horizontalFrame(leftX, rightX,
+                        0.55f, backZ);
+
+        horizontalFrame(leftX, rightX,
+                        5.45f, backZ);
 
     } else {
 
-        // Upper station: frames across the complete back wall
-        const float backFrames[] = {
-            -8.9f, -6.2f, -3.5f, -0.8f,
-             1.9f,  4.6f,  7.3f,  8.9f
-        };
+        // -----------------------------------------
+        // LOWER STATION:
+        // Two side panels, each divided into
+        // 2 equal glass sections.
+        // Central passage remains open.
+        // -----------------------------------------
 
-        for (float x : backFrames) {
-            verticalFrame(x, -5.45f);
-        }
+        const float leftPanelCenter =
+            (leftX - elevatorInner) / 2.0f;
 
-        horizontalFrame(-8.9f, 8.9f, 0.55f, -5.45f);
-        horizontalFrame(-8.9f, 8.9f, 5.45f, -5.45f);
+        const float rightPanelCenter =
+            (rightX + elevatorInner) / 2.0f;
+
+        // Left panel vertical frames
+        verticalFrame(leftX, bottomY, topY, backZ);
+        verticalFrame(leftPanelCenter, bottomY, topY, backZ);
+        verticalFrame(-elevatorInner, bottomY, topY, backZ);
+
+        // Right panel vertical frames
+        verticalFrame(elevatorInner, bottomY, topY, backZ);
+        verticalFrame(rightPanelCenter, bottomY, topY, backZ);
+        verticalFrame(rightX, bottomY, topY, backZ);
+
+        // Left panel horizontal frames
+        horizontalFrame(leftX, -elevatorInner,
+                        0.55f, backZ);
+
+        horizontalFrame(leftX, -elevatorInner,
+                        5.45f, backZ);
+
+        // Right panel horizontal frames
+        horizontalFrame(elevatorInner, rightX,
+                        0.55f, backZ);
+
+        horizontalFrame(elevatorInner, rightX,
+                        5.45f, backZ);
     }
 
     glEnd();
 
     glPopMatrix();
 }
+
 
 
 
@@ -970,7 +1254,7 @@ void Station::drawRoof() const {
     // 3. ORANGE TRANSVERSE SUPPORT RIBS
     // =================================
 
-    glColor3f(0.78f, 0.18f, 0.06f);
+    glColor3f(0.88f, 0.22f, 0.08f);
 
     const float ribPositions[] = {
         -5.5f, -2.75f, 0.0f, 2.75f, 5.5f
