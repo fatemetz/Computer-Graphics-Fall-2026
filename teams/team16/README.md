@@ -33,9 +33,9 @@ The plot represents a cable car station built on a flat recreational area. The d
 
 | Phase | What we built | Status |
 |---|---|---|
-| 1 |Static components | |In progress
-| 2 | | |Not started
-| 3 | | |Not started
+| 1 |Static components |In progress |
+| 2 | |Not started |
+| 3 | |Not started |
 
 ## Keys
 
@@ -132,9 +132,12 @@ H\approx0.6946
 $$
 
 The rotation angle around the Y-axis is calculated as follows:
+$$
+\theta = \text{atan2}(-dz, dx)
+$$
 
 $$
-\theta=\operatorname{atan2}(-dz,dx)
+\theta \approx 149.7436^\circ
 $$
 
 $$
@@ -144,7 +147,7 @@ $$
 The rotation angle around the Z-axis is calculated using:
 
 $$
-\phi=\operatorname{atan2}(dy,H)
+\phi = \text{atan2}(dy, H)
 $$
 
 $$
