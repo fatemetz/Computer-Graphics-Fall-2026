@@ -8,7 +8,7 @@ public:
     // lowerStation = true for the lower station
     Terminal(float x, float z, bool lowerStation);
 
-    void draw() const;
+void draw(float stationX, float stationZ) const;
 
 private:
     float x_;

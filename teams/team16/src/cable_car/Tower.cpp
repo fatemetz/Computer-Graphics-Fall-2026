@@ -15,6 +15,62 @@ namespace {
     constexpr float METAL_R = 0.19f;
     constexpr float METAL_G = 0.20f;
     constexpr float METAL_B = 0.22f;
+
+    void drawUnitCube() {
+    // Front face
+    glBegin(GL_QUADS);
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-0.5f, -0.5f,  0.5f);
+    glVertex3f( 0.5f, -0.5f,  0.5f);
+    glVertex3f( 0.5f,  0.5f,  0.5f);
+    glVertex3f(-0.5f,  0.5f,  0.5f);
+    glEnd();
+
+    // Back face
+    glBegin(GL_QUADS);
+    glNormal3f(0.0f, 0.0f, -1.0f);
+    glVertex3f( 0.5f, -0.5f, -0.5f);
+    glVertex3f(-0.5f, -0.5f, -0.5f);
+    glVertex3f(-0.5f,  0.5f, -0.5f);
+    glVertex3f( 0.5f,  0.5f, -0.5f);
+    glEnd();
+
+    // Right face
+    glBegin(GL_QUADS);
+    glNormal3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(0.5f, -0.5f,  0.5f);
+    glVertex3f(0.5f, -0.5f, -0.5f);
+    glVertex3f(0.5f,  0.5f, -0.5f);
+    glVertex3f(0.5f,  0.5f,  0.5f);
+    glEnd();
+
+    // Left face
+    glBegin(GL_QUADS);
+    glNormal3f(-1.0f, 0.0f, 0.0f);
+    glVertex3f(-0.5f, -0.5f, -0.5f);
+    glVertex3f(-0.5f, -0.5f,  0.5f);
+    glVertex3f(-0.5f,  0.5f,  0.5f);
+    glVertex3f(-0.5f,  0.5f, -0.5f);
+    glEnd();
+
+    // Top face
+    glBegin(GL_QUADS);
+    glNormal3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(-0.5f, 0.5f,  0.5f);
+    glVertex3f( 0.5f, 0.5f,  0.5f);
+    glVertex3f( 0.5f, 0.5f, -0.5f);
+    glVertex3f(-0.5f, 0.5f, -0.5f);
+    glEnd();
+
+    // Bottom face
+    glBegin(GL_QUADS);
+    glNormal3f(0.0f, -1.0f, 0.0f);
+    glVertex3f(-0.5f, -0.5f, -0.5f);
+    glVertex3f( 0.5f, -0.5f, -0.5f);
+    glVertex3f( 0.5f, -0.5f,  0.5f);
+    glVertex3f(-0.5f, -0.5f,  0.5f);
+    glEnd();
+}
 }
 
 Tower::Tower(float x, float z)
@@ -37,87 +93,35 @@ void Tower::drawBeam(float x1, float y1, float z1,
     if (length < 0.001f)
         return;
 
-    const float dirX = dx / length;
-    const float dirY = dy / length;
-    const float dirZ = dz / length;
+    const float horizontalLength =
+        std::sqrt(dx * dx + dz * dz);
 
-    // Reference vector
-    float refX = 0.0f;
-    float refY = 1.0f;
-    float refZ = 0.0f;
+    const float yaw =
+        std::atan2(-dz, dx) * 180.0f / 3.14159265f;
 
-    if (std::fabs(dirY) > 0.95f) {
-        refY = 0.0f;
-        refZ = 1.0f;
-    }
+    const float pitch =
+        std::atan2(dy, horizontalLength)
+        * 180.0f / 3.14159265f;
 
-    // First perpendicular vector
-    float ux = dirY * refZ - dirZ * refY;
-    float uy = dirZ * refX - dirX * refZ;
-    float uz = dirX * refY - dirY * refX;
+    const float centerX = (x1 + x2) / 2.0f + x_;
+    const float centerY = (y1 + y2) / 2.0f;
+    const float centerZ = (z1 + z2) / 2.0f + z_;
 
-    const float uLength =
-        std::sqrt(ux * ux + uy * uy + uz * uz);
+    glPushMatrix();
 
-    ux /= uLength;
-    uy /= uLength;
-    uz /= uLength;
+    // Position the beam at its midpoint
+    glTranslatef(centerX, centerY, centerZ);
 
-    // Second perpendicular vector
-    const float vx = dirY * uz - dirZ * uy;
-    const float vy = dirZ * ux - dirX * uz;
-    const float vz = dirX * uy - dirY * ux;
+    // Align the local X axis with the beam direction
+    glRotatef(yaw, 0.0f, 1.0f, 0.0f);
+    glRotatef(pitch, 0.0f, 0.0f, 1.0f);
 
-    float vertices[8][3];
+    // Scale the unit cube into a rectangular beam
+    glScalef(length, width, depth);
 
-    const float points[2][3] = {
-        {x1 + x_, y1, z1 + z_},
-        {x2 + x_, y2, z2 + z_}
-    };
+    drawUnitCube();
 
-    for (int end = 0; end < 2; ++end) {
-        for (int side = 0; side < 4; ++side) {
-
-            const float signU = (side < 2) ? -1.0f : 1.0f;
-            const float signV = (side % 2 == 0) ? -1.0f : 1.0f;
-
-            const int index = end * 4 + side;
-
-            vertices[index][0] =
-                points[end][0] +
-                signU * ux * width / 2.0f +
-                signV * vx * depth / 2.0f;
-
-            vertices[index][1] =
-                points[end][1] +
-                signU * uy * width / 2.0f +
-                signV * vy * depth / 2.0f;
-
-            vertices[index][2] =
-                points[end][2] +
-                signU * uz * width / 2.0f +
-                signV * vz * depth / 2.0f;
-        }
-    }
-
-    const int faces[6][4] = {
-        {0, 1, 3, 2},
-        {4, 6, 7, 5},
-        {0, 4, 5, 1},
-        {2, 3, 7, 6},
-        {0, 2, 6, 4},
-        {1, 5, 7, 3}
-    };
-
-    glBegin(GL_QUADS);
-
-    for (int i = 0; i < 6; ++i) {
-        for (int j = 0; j < 4; ++j) {
-            glVertex3fv(vertices[faces[i][j]]);
-        }
-    }
-
-    glEnd();
+    glPopMatrix();
 }
 
 

@@ -1,6 +1,6 @@
-
 #include "Station.h"
 #include <citylab/CityLab.h>
+#include "../cable_car/Terminal.h"
 
 constexpr float STATION_BASE_HEIGHT = 7.0f;
 constexpr float ELEVATOR_CABIN_HEIGHT = 2.0f;
@@ -33,6 +33,10 @@ void Station::draw() const {
     drawRoof();
     drawSupportStructure();
     drawElevators();
+
+    // Child component: Cable car terminal
+    Terminal terminal(0.0f, 0.0f, z_ > 0.0f);
+    terminal.draw(x_, z_);
 }
 
 void drawBox(float x, float y, float z,
@@ -134,190 +138,116 @@ void Station::drawElevators() const {
     const float shaftDepth = 2.5f;
     const float shaftHeight = ELEVATOR_TOP_HEIGHT;
 
+    const float hw = shaftWidth / 2.0f;
+    const float hd = shaftDepth / 2.0f;
+
+    // LEVEL 1: Station coordinate system
     glPushMatrix();
     glTranslatef(x_, 0.0f, z_);
 
     for (float ex : elevatorX) {
 
- 
-// =========================================
-// 1. FULLY ENCLOSED GLASS ACCESS BRIDGE
-// =========================================
+        // LEVEL 2: Independent elevator coordinate system
+        glPushMatrix();
+        glTranslatef(ex, 0.0f, elevatorZ);
 
-const float bridgeCenterZ = 6.825f;
-const float bridgeWidth = 2.5f;
-const float bridgeDepth = 2.85f;
+        // =========================================
+        // LEVEL 3 - GROUP 1: ACCESS BRIDGE
+        // =========================================
 
-// Bridge floor
-const float bridgeFloorTop =
-    STATION_BASE_HEIGHT + 0.22f + 0.275f;
+        glPushMatrix();
+        glTranslatef(0.0f, 0.0f, -2.675f);
 
-// Glass roof just below the elevator top frame
-const float bridgeRoofY =
-    ELEVATOR_TOP_HEIGHT - 0.12f;
+        const float bridgeWidth = 2.5f;
+        const float bridgeDepth = 2.85f;
 
-// Glass wall dimensions
-const float bridgeWallHeight =
-    bridgeRoofY - bridgeFloorTop;
+        const float bridgeFloorTop =
+            STATION_BASE_HEIGHT + 0.22f + 0.275f;
 
-const float bridgeWallCenterY =
-    (bridgeRoofY + bridgeFloorTop) / 2.0f;
+        const float bridgeRoofY =
+            ELEVATOR_TOP_HEIGHT - 0.12f;
 
+        const float bridgeWallHeight =
+            bridgeRoofY - bridgeFloorTop;
 
-// -----------------------------------------
-// Bridge floor
-// -----------------------------------------
+        const float bridgeWallCenterY =
+            (bridgeRoofY + bridgeFloorTop) / 2.0f;
 
-glColor3f(0.38f, 0.41f, 0.45f);
-
-drawBox(
-    ex,
-    STATION_BASE_HEIGHT + 0.22f,
-    bridgeCenterZ,
-    bridgeWidth,
-    0.55f,
-    bridgeDepth
-);
-
-
-// -----------------------------------------
-// Glass walls and glass roof
-// -----------------------------------------
-
-glEnable(GL_BLEND);
-glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-glDepthMask(GL_FALSE);
-
-glColor4f(0.65f, 0.88f, 0.95f, 0.30f);
-
-// Left glass wall
-drawBox(
-    ex - 1.18f,
-    bridgeWallCenterY,
-    bridgeCenterZ,
-    0.06f,
-    bridgeWallHeight,
-    bridgeDepth
-);
-
-// Right glass wall
-drawBox(
-    ex + 1.18f,
-    bridgeWallCenterY,
-    bridgeCenterZ,
-    0.06f,
-    bridgeWallHeight,
-    bridgeDepth
-);
-
-// Glass roof
-glColor3f(0.88f, 0.22f, 0.08f);
-
-drawBox(
-    ex,
-    bridgeRoofY,
-    bridgeCenterZ,
-    bridgeWidth,
-    0.08f,
-    bridgeDepth
-);
-
-
-
-// =============================================
-// GLASS WALL ABOVE ELEVATOR ACCESS BRIDGE
-// WITH ORANGE METAL FRAME
-// =============================================
-
-const float upperWallBottom = ELEVATOR_TOP_HEIGHT;
-const float upperWallTop = STATION_BASE_HEIGHT + 5.5f;
-
-const float upperWallHeight = upperWallTop - upperWallBottom;
-const float upperWallCenterY =
-    (upperWallBottom + upperWallTop) / 2.0f;
-
-const float wallFrameThickness = 0.12f;
-const float wallFrameDepth = 0.14f;
-
-// Glass panel
-glColor4f(0.65f, 0.88f, 0.95f, 0.30f);
-
-drawBox(
-    ex, upperWallCenterY,
-    5.4f,
-    bridgeWidth, upperWallHeight, 0.06f
-);
-
-// Orange-red metal frame
-glColor3f(0.88f, 0.22f, 0.08f);
-
-// Left vertical frame
-drawBox(
-    ex - bridgeWidth / 2.0f,
-    upperWallCenterY,
-    5.4f,
-    wallFrameThickness,
-    upperWallHeight,
-    wallFrameDepth
-);
-
-// Right vertical frame
-drawBox(
-    ex + bridgeWidth / 2.0f,
-    upperWallCenterY,
-    5.4f,
-    wallFrameThickness,
-    upperWallHeight,
-    wallFrameDepth
-);
-
-// Bottom horizontal frame
-drawBox(
-    ex,
-    upperWallBottom,
-    5.4f,
-    bridgeWidth,
-    wallFrameThickness,
-    wallFrameDepth
-);
-
-// Top horizontal frame
-drawBox(
-    ex,
-    upperWallTop,
-    5.4f,
-    bridgeWidth,
-    wallFrameThickness,
-    wallFrameDepth
-);
-
-
-
-// -----------------------------------------
-// Orange-red bridge frame
-// -----------------------------------------
-
-glColor3f(0.88f, 0.22f, 0.08f);
-
-// Four vertical corner posts
-for (float dx : {-1.18f, 1.18f}) {
-
-    for (float dz : {5.45f, 8.20f}) {
+        // Bridge floor
+        glColor3f(0.38f, 0.41f, 0.45f);
 
         drawBox(
-            ex + dx,
-            bridgeWallCenterY,
-            dz,
-            0.13f,
-            bridgeWallHeight,
-            0.13f
+            0.0f,
+            STATION_BASE_HEIGHT + 0.22f,
+            0.0f,
+            bridgeWidth,
+            0.55f,
+            bridgeDepth
         );
-    }
-}
 
-        // =================================
-        // 2. ELEVATOR SHAFT GLASS
-        // =================================
+        // Glass walls and roof
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glDepthMask(GL_FALSE);
+
+        glColor4f(0.65f, 0.88f, 0.95f, 0.30f);
+
+        drawBox(
+            -1.18f, bridgeWallCenterY, 0.0f,
+            0.06f, bridgeWallHeight, bridgeDepth
+        );
+
+        drawBox(
+            1.18f, bridgeWallCenterY, 0.0f,
+            0.06f, bridgeWallHeight, bridgeDepth
+        );
+
+        glDepthMask(GL_TRUE);
+        glDisable(GL_BLEND);
+
+        glColor3f(0.88f, 0.22f, 0.08f);
+
+        drawBox(
+            0.0f, bridgeRoofY, 0.0f,
+            bridgeWidth, 0.08f, bridgeDepth
+        );
+
+        // Four vertical corner posts
+        for (float dx : {-1.18f, 1.18f}) {
+            for (float dz : {-1.375f, 1.375f}) {
+
+                drawBox(
+                    dx,
+                    bridgeWallCenterY,
+                    dz,
+                    0.13f,
+                    bridgeWallHeight,
+                    0.13f
+                );
+            }
+        }
+
+        glPopMatrix();
+
+
+        // =========================================
+        // LEVEL 3 - GROUP 2: UPPER GLASS WALL
+        // =========================================
+
+        glPushMatrix();
+        glTranslatef(0.0f, 0.0f, -4.1f);
+
+        const float upperWallBottom = ELEVATOR_TOP_HEIGHT;
+        const float upperWallTop = STATION_BASE_HEIGHT + 5.5f;
+
+        const float upperWallHeight =
+            upperWallTop - upperWallBottom;
+
+        const float upperWallCenterY =
+            (upperWallBottom + upperWallTop) / 2.0f;
+
+        const float wallFrameThickness = 0.12f;
+        const float wallFrameDepth = 0.14f;
 
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -325,86 +255,123 @@ for (float dx : {-1.18f, 1.18f}) {
 
         glColor4f(0.65f, 0.88f, 0.95f, 0.30f);
 
-        float hw = shaftWidth / 2.0f;
-        float hd = shaftDepth / 2.0f;
+        drawBox(
+            0.0f, upperWallCenterY, 0.0f,
+            bridgeWidth, upperWallHeight, 0.06f
+        );
+
+        glDepthMask(GL_TRUE);
+        glDisable(GL_BLEND);
+
+        glColor3f(0.88f, 0.22f, 0.08f);
+
+        drawBox(
+            -bridgeWidth / 2.0f,
+            upperWallCenterY, 0.0f,
+            wallFrameThickness, upperWallHeight,
+            wallFrameDepth
+        );
+
+        drawBox(
+            bridgeWidth / 2.0f,
+            upperWallCenterY, 0.0f,
+            wallFrameThickness, upperWallHeight,
+            wallFrameDepth
+        );
+
+        drawBox(
+            0.0f, upperWallBottom, 0.0f,
+            bridgeWidth, wallFrameThickness, wallFrameDepth
+        );
+
+        drawBox(
+            0.0f, upperWallTop, 0.0f,
+            bridgeWidth, wallFrameThickness, wallFrameDepth
+        );
+
+        glPopMatrix();
+
+
+        // =========================================
+        // LEVEL 3 - GROUP 3: ELEVATOR SHAFT
+        // =========================================
+
+        glPushMatrix();
+        glTranslatef(0.0f, 0.0f, 0.0f);
+
+        // Glass shaft
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glDepthMask(GL_FALSE);
+
+        glColor4f(0.65f, 0.88f, 0.95f, 0.30f);
 
         glBegin(GL_QUADS);
 
         // Front glass
-        glVertex3f(ex-hw, 0.0f, elevatorZ+hd);
-        glVertex3f(ex+hw, 0.0f, elevatorZ+hd);
-        glVertex3f(ex+hw, shaftHeight, elevatorZ+hd);
-        glVertex3f(ex-hw, shaftHeight, elevatorZ+hd);
+        glVertex3f(-hw, 0.0f, hd);
+        glVertex3f(hw, 0.0f, hd);
+        glVertex3f(hw, shaftHeight, hd);
+        glVertex3f(-hw, shaftHeight, hd);
 
-        // Back glass - leave a central opening for elevator doors
+        // Back glass: central opening
+        glVertex3f(-hw, 0.0f, -hd);
+        glVertex3f(-0.9f, 0.0f, -hd);
+        glVertex3f(-0.9f, shaftHeight, -hd);
+        glVertex3f(-hw, shaftHeight, -hd);
 
-// Left glass panel
-glVertex3f(ex - hw, 0.0f, elevatorZ - hd);
-glVertex3f(ex - 0.9f, 0.0f, elevatorZ - hd);
-glVertex3f(ex - 0.9f, shaftHeight, elevatorZ - hd);
-glVertex3f(ex - hw, shaftHeight, elevatorZ - hd);
-
-// Right glass panel
-glVertex3f(ex + 0.9f, 0.0f, elevatorZ - hd);
-glVertex3f(ex + hw, 0.0f, elevatorZ - hd);
-glVertex3f(ex + hw, shaftHeight, elevatorZ - hd);
-glVertex3f(ex + 0.9f, shaftHeight, elevatorZ - hd);
+        glVertex3f(0.9f, 0.0f, -hd);
+        glVertex3f(hw, 0.0f, -hd);
+        glVertex3f(hw, shaftHeight, -hd);
+        glVertex3f(0.9f, shaftHeight, -hd);
 
         // Left glass
-        glVertex3f(ex-hw, 0.0f, elevatorZ-hd);
-        glVertex3f(ex-hw, 0.0f, elevatorZ+hd);
-        glVertex3f(ex-hw, shaftHeight, elevatorZ+hd);
-        glVertex3f(ex-hw, shaftHeight, elevatorZ-hd);
+        glVertex3f(-hw, 0.0f, -hd);
+        glVertex3f(-hw, 0.0f, hd);
+        glVertex3f(-hw, shaftHeight, hd);
+        glVertex3f(-hw, shaftHeight, -hd);
 
         // Right glass
-        glVertex3f(ex+hw, 0.0f, elevatorZ+hd);
-        glVertex3f(ex+hw, 0.0f, elevatorZ-hd);
-        glVertex3f(ex+hw, shaftHeight, elevatorZ-hd);
-        glVertex3f(ex+hw, shaftHeight, elevatorZ+hd);
+        glVertex3f(hw, 0.0f, hd);
+        glVertex3f(hw, 0.0f, -hd);
+        glVertex3f(hw, shaftHeight, -hd);
+        glVertex3f(hw, shaftHeight, hd);
 
         glEnd();
 
         glDepthMask(GL_TRUE);
         glDisable(GL_BLEND);
 
-        // Horizontal orange beams around the elevator shaft
-glColor3f(0.88f, 0.22f, 0.08f);
-
-const float horizontalLevels[] = {2.0f, 5.0f, 8.0f};
-
-for (float y : horizontalLevels) {
-
-    // Front and back beams
-    for (float dz : {-shaftDepth / 2.0f, shaftDepth / 2.0f}) {
-        drawBox(
-            ex, y, elevatorZ + dz,
-            shaftWidth, 0.12f, 0.12f
-        );
-    }
-
-    // Left and right beams
-    for (float dx : {-shaftWidth / 2.0f, shaftWidth / 2.0f}) {
-        drawBox(
-            ex + dx, y, elevatorZ,
-            0.12f, 0.12f, shaftDepth
-        );
-    }
-}
-
-        // =================================
-        // 3. ORANGE-RED METAL FRAME
-        // =================================
-
+        // Horizontal orange beams
         glColor3f(0.88f, 0.22f, 0.08f);
 
-        // Four vertical frame columns
+        const float horizontalLevels[] = {2.0f, 5.0f, 8.0f};
+
+        for (float y : horizontalLevels) {
+
+            for (float dz : {-hd, hd}) {
+                drawBox(
+                    0.0f, y, dz,
+                    shaftWidth, 0.12f, 0.12f
+                );
+            }
+
+            for (float dx : {-hw, hw}) {
+                drawBox(
+                    dx, y, 0.0f,
+                    0.12f, 0.12f, shaftDepth
+                );
+            }
+        }
+
+        // Four vertical shaft frame columns
         for (float dx : {-hw, hw}) {
             for (float dz : {-hd, hd}) {
 
                 drawBox(
-                    ex + dx,
+                    dx,
                     shaftHeight / 2.0f,
-                    elevatorZ + dz,
+                    dz,
                     0.15f,
                     shaftHeight,
                     0.15f
@@ -412,258 +379,218 @@ for (float y : horizontalLevels) {
             }
         }
 
-       // Top frame
-drawBox(
-    ex,
-    ELEVATOR_TOP_HEIGHT,
-    elevatorZ,
-    shaftWidth + 0.15f,
-    0.15f,
-    shaftDepth + 0.15f
-);
+        // Shaft top frame
+        drawBox(
+            0.0f,
+            ELEVATOR_TOP_HEIGHT,
+            0.0f,
+            shaftWidth + 0.15f,
+            0.15f,
+            shaftDepth + 0.15f
+        );
 
-        // =================================
-        // 4. VISIBLE ELEVATOR CABIN
-        // =================================
+        glPopMatrix();
+
+
+        // =========================================
+        // LEVEL 3 - GROUP 4: ELEVATOR CABIN
+        // =========================================
+
+        glPushMatrix();
+        glTranslatef(0.0f, STATION_BASE_HEIGHT, 0.0f);
+
+        glColor3f(METAL_R, METAL_G, METAL_B);
+
+        // Cabin floor
+        drawBox(
+            0.0f, 0.06f, 0.0f,
+            2.15f, 0.12f, 2.15f
+        );
+
+        // Cabin ceiling
+        drawBox(
+            0.0f, ELEVATOR_CABIN_HEIGHT - 0.06f, 0.0f,
+            1.9f, 0.12f, 1.9f
+        );
+
+        // Cabin vertical frames
+        for (float dx : {-1.0f, 1.0f}) {
+            for (float dz : {-1.0f, 1.0f}) {
+
+                drawBox(
+                    dx,
+                    ELEVATOR_CABIN_HEIGHT / 2.0f,
+                    dz,
+                    0.09f,
+                    ELEVATOR_CABIN_HEIGHT - 0.12f,
+                    0.09f
+                );
+            }
+        }
+
+        glPopMatrix();
+
+
+        // =========================================
+        // LEVEL 3 - GROUP 5: ENTRANCE DOORS
+        // =========================================
+
+        glPushMatrix();
+        glTranslatef(0.0f, 0.0f, 0.0f);
+
+        const float doorWidth = 0.9f;
+        const float doorHeight = 2.2f;
+        const float doorThickness = 0.05f;
+        const float doorY = doorHeight / 2.0f;
+
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glDepthMask(GL_FALSE);
+
+        glColor4f(0.65f, 0.88f, 0.95f, 0.45f);
+
+        if (lowerStation) {
+
+            const float doorZ = hd;
+
+            drawBox(
+                -doorWidth / 2.0f, doorY, doorZ,
+                doorWidth, doorHeight, doorThickness
+            );
+
+            drawBox(
+                doorWidth / 2.0f, doorY, doorZ,
+                doorWidth, doorHeight, doorThickness
+            );
+
+        } else {
+
+            const float doorX = (ex < 0.0f) ? -hw : hw;
+
+            drawBox(
+                doorX, doorY, -doorWidth / 2.0f,
+                doorThickness, doorHeight, doorWidth
+            );
+
+            drawBox(
+                doorX, doorY, doorWidth / 2.0f,
+                doorThickness, doorHeight, doorWidth
+            );
+        }
+
+        glDepthMask(GL_TRUE);
+        glDisable(GL_BLEND);
+
+        // Orange door frames
+        glColor3f(0.88f, 0.22f, 0.08f);
+
+        if (lowerStation) {
+
+            const float doorZ = hd;
+
+            drawBox(
+                -0.95f, doorY, doorZ,
+                0.10f, doorHeight, 0.10f
+            );
+
+            drawBox(
+                0.95f, doorY, doorZ,
+                0.10f, doorHeight, 0.10f
+            );
+
+            drawBox(
+                0.0f, doorHeight, doorZ,
+                2.0f, 0.10f, 0.10f
+            );
+
+        } else {
+
+            const float doorX = (ex < 0.0f) ? -hw : hw;
+
+            drawBox(
+                doorX, doorY, -0.95f,
+                0.10f, doorHeight, 0.10f
+            );
+
+            drawBox(
+                doorX, doorY, 0.95f,
+                0.10f, doorHeight, 0.10f
+            );
+
+            drawBox(
+                doorX, doorHeight, 0.0f,
+                0.10f, 0.10f, 2.0f
+            );
+        }
+
+        glPopMatrix();
+
+
+        // =========================================
+        // LEVEL 3 - GROUP 6: STATION-SIDE CABIN DOORS
+        // =========================================
+
+        glPushMatrix();
+        glTranslatef(0.0f, STATION_BASE_HEIGHT, 0.0f);
+
+        const float upperDoorWidth = 0.9f;
+        const float upperDoorHeight = 2.2f;
+        const float upperDoorY = upperDoorHeight / 2.0f;
+        const float upperDoorZ = -hd;
+
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glDepthMask(GL_FALSE);
+
+        glColor4f(0.65f, 0.88f, 0.95f, 0.45f);
+
+        drawBox(
+            -upperDoorWidth / 2.0f,
+            upperDoorY,
+            upperDoorZ,
+            upperDoorWidth,
+            upperDoorHeight,
+            0.05f
+        );
+
+        drawBox(
+            upperDoorWidth / 2.0f,
+            upperDoorY,
+            upperDoorZ,
+            upperDoorWidth,
+            upperDoorHeight,
+            0.05f
+        );
+
+        glDepthMask(GL_TRUE);
+        glDisable(GL_BLEND);
 
         glColor3f(0.88f, 0.22f, 0.08f);
 
-        // Cabin floor
-    glColor3f(METAL_R, METAL_G, METAL_B);
-
-drawBox(
-    ex,
-    STATION_BASE_HEIGHT + 0.06f,
-    elevatorZ,
-    2.15f, 0.12f, 2.15f
-);
-
-        // Cabin ceiling
-        drawBox(ex, STATION_BASE_HEIGHT + ELEVATOR_CABIN_HEIGHT - 0.06f,
-                elevatorZ, 1.9f, 0.12f, 1.9f);
-
-        // Cabin vertical frames
-    glColor3f(METAL_R, METAL_G, METAL_B);
-
-for (float dx : {-1.0f, 1.0f}) {
-    for (float dz : {-1.0f, 1.0f}) {
         drawBox(
-            ex + dx,
-            STATION_BASE_HEIGHT + ELEVATOR_CABIN_HEIGHT / 2.0f,
-            elevatorZ + dz,
-            0.09f,
-            ELEVATOR_CABIN_HEIGHT - 0.12f,
-            0.09f
+            -0.95f, upperDoorY, upperDoorZ,
+            0.10f, upperDoorHeight, 0.10f
         );
-    }
-}
 
-       // =================================
-// 5. DOUBLE GLASS ENTRANCE DOORS
-// =================================
+        drawBox(
+            0.95f, upperDoorY, upperDoorZ,
+            0.10f, upperDoorHeight, 0.10f
+        );
 
-const float doorWidth = 0.9f;
-const float doorHeight = 2.2f;
-const float doorThickness = 0.05f;
-const float doorY = doorHeight / 2.0f;
+        drawBox(
+            0.0f,
+            upperDoorHeight,
+            upperDoorZ,
+            2.0f, 0.10f, 0.10f
+        );
 
-glEnable(GL_BLEND);
-glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-glDepthMask(GL_FALSE);
+        glPopMatrix();
 
-glColor4f(0.65f, 0.88f, 0.95f, 0.45f);
-
-if (lowerStation) {
-
-    // Lower station: doors face +Z
-    const float doorZ = elevatorZ + hd;
-
-    // Left glass leaf
-    drawBox(
-        ex - doorWidth / 2.0f,
-        doorY,
-        doorZ,
-        doorWidth,
-        doorHeight,
-        doorThickness
-    );
-
-    // Right glass leaf
-    drawBox(
-        ex + doorWidth / 2.0f,
-        doorY,
-        doorZ,
-        doorWidth,
-        doorHeight,
-        doorThickness
-    );
-}
-else if (ex < 0.0f) {
-
-    // Upper-left elevator: doors face -X
-    const float doorX = ex - hw;
-
-    drawBox(
-        doorX,
-        doorY,
-        elevatorZ - doorWidth / 2.0f,
-        doorThickness,
-        doorHeight,
-        doorWidth
-    );
-
-    drawBox(
-        doorX,
-        doorY,
-        elevatorZ + doorWidth / 2.0f,
-        doorThickness,
-        doorHeight,
-        doorWidth
-    );
-}
-else {
-
-    // Upper-right elevator: doors face +X
-    const float doorX = ex + hw;
-
-    drawBox(
-        doorX,
-        doorY,
-        elevatorZ - doorWidth / 2.0f,
-        doorThickness,
-        doorHeight,
-        doorWidth
-    );
-
-    drawBox(
-        doorX,
-        doorY,
-        elevatorZ + doorWidth / 2.0f,
-        doorThickness,
-        doorHeight,
-        doorWidth
-    );
-}
-
-glDepthMask(GL_TRUE);
-glDisable(GL_BLEND);
-
-// Orange door frames
-glColor3f(0.88f, 0.22f, 0.08f);
-
-if (lowerStation) {
-
-    const float doorZ = elevatorZ + hd;
-
-    // Side frames
-    drawBox(ex - 0.95f, doorY, doorZ,
-            0.10f, doorHeight, 0.10f);
-
-    drawBox(ex + 0.95f, doorY, doorZ,
-            0.10f, doorHeight, 0.10f);
-
-    // Top frame
-    drawBox(ex, doorHeight, doorZ,
-            2.0f, 0.10f, 0.10f);
-}
-else {
-
-    const float doorX = (ex < 0.0f)
-        ? ex - hw
-        : ex + hw;
-
-    // Side frames
-    drawBox(doorX, doorY, elevatorZ - 0.95f,
-            0.10f, doorHeight, 0.10f);
-
-    drawBox(doorX, doorY, elevatorZ + 0.95f,
-            0.10f, doorHeight, 0.10f);
-
-    // Top frame
-    drawBox(doorX, doorHeight, elevatorZ,
-            0.10f, 0.10f, 2.0f);
-}
-
-// =================================
-// 6. UPPER CABIN DOORS (STATION SIDE)
-// =================================
-
-// Door dimensions
-const float upperDoorWidth = 0.9f;
-const float upperDoorHeight = 2.2f;
-const float upperDoorThickness = 0.05f;
-
-// Door center at station floor level
-const float upperDoorY =
-    STATION_BASE_HEIGHT + upperDoorHeight / 2.0f;
-
-// Door faces the station bridge (-Z)
-const float upperDoorZ = elevatorZ - hd;
-
-// Glass panels
-glEnable(GL_BLEND);
-glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-glDepthMask(GL_FALSE);
-
-glColor4f(0.65f, 0.88f, 0.95f, 0.45f);
-
-// Left door leaf
-drawBox(
-    ex - upperDoorWidth / 2.0f,
-    upperDoorY,
-    upperDoorZ,
-    upperDoorWidth,
-    upperDoorHeight,
-    upperDoorThickness
-);
-
-// Right door leaf
-drawBox(
-    ex + upperDoorWidth / 2.0f,
-    upperDoorY,
-    upperDoorZ,
-    upperDoorWidth,
-    upperDoorHeight,
-    upperDoorThickness
-);
-
-glDepthMask(GL_TRUE);
-glDisable(GL_BLEND);
-
-// Orange frame
-glColor3f(0.88f, 0.22f, 0.08f);
-
-// Left frame
-drawBox(
-    ex - 0.95f,
-    upperDoorY,
-    upperDoorZ,
-    0.10f,
-    upperDoorHeight,
-    0.10f
-);
-
-// Right frame
-drawBox(
-    ex + 0.95f,
-    upperDoorY,
-    upperDoorZ,
-    0.10f,
-    upperDoorHeight,
-    0.10f
-);
-
-// Top frame
-drawBox(
-    ex,
-    STATION_BASE_HEIGHT + upperDoorHeight,
-    upperDoorZ,
-    2.0f,
-    0.10f,
-    0.10f
-);
+        // End of this elevator's coordinate system
+        glPopMatrix();
     }
 
+    // End of station coordinate system
     glPopMatrix();
 }
 

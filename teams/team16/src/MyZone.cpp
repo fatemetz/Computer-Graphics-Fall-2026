@@ -226,12 +226,6 @@ tower2.draw();
 lowerStation.draw();
 upperStation.draw();
 
-// Cable car terminal mechanisms
-Terminal lowerTerminal(0.0f, 23.0f, true);
-Terminal upperTerminal(0.0f, -35.0f, false);
-
-lowerTerminal.draw();
-upperTerminal.draw();
 
 Cable cable;
 

@@ -6,6 +6,7 @@
 
 constexpr float STATION_BASE_HEIGHT = 7.0f;
 
+
 namespace team16 {
 
 using namespace citylab;
@@ -241,11 +242,15 @@ void Terminal::drawSupportFrame() const {
 
 
 // Draw the complete terminal mechanism.
-void Terminal::draw() const {
+void Terminal::draw(float stationX, float stationZ) const {
 
     glPushMatrix();
 
-    glTranslatef(x_, STATION_BASE_HEIGHT, z_);
+    // Parent transform: Station position
+    glTranslatef(stationX, 0.0f, stationZ);
+
+    // Child transform: Terminal local position
+    glTranslatef(x_, STATION_BASE_HEIGHT + 0.01f, z_);
 
     glColor3f(METAL_R, METAL_G, METAL_B);
 
