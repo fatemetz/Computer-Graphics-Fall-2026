@@ -5,6 +5,7 @@
 #include "cable_car/Tower.h"
 #include "cable_car/Terminal.h"
 #include "cable_car/Cable.h"
+#include "cable_car/Cabin.h"
 
 namespace team16 {
 using namespace citylab;
@@ -97,7 +98,6 @@ private:
         drawRect(18.0f, -35.0f, 12.0f, 10.0f, 0.06f);
     }
 
-    // Draw tower base markers.
     // Draw tower base markers.
     void drawTowerBases() const {
         glColor3f(0.78f, 0.22f, 0.18f);
@@ -237,11 +237,33 @@ Cable cable;
 
 cable.draw();
 
+
+        // =====================================
+        // CABLE CAR CABINS
+        // =====================================
+
+        // Left cable line
+        Cabin cabin1(-2.55f,  14.0f, 13.70f);
+        Cabin cabin2(-2.55f,  -7.0f, 14.60f);
+        Cabin cabin3(-2.55f, -27.0f, 13.60f);
+
+        // Right cable line
+        Cabin cabin4( 2.55f,  14.0f, 13.70f);
+        Cabin cabin5( 2.55f,  -7.0f, 14.60f);
+        Cabin cabin6( 2.55f, -27.0f, 13.60f);
+
+        cabin1.draw();
+        cabin2.draw();
+        cabin3.draw();
+
+        cabin4.draw();
+        cabin5.draw();
+        cabin6.draw();
+
+
 // Pedestrian paths
 drawPaths();
 
-        // Pedestrian paths
-        drawPaths();
     }
 
     GLuint scenery_ = 0;

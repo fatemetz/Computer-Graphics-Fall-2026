@@ -72,6 +72,7 @@ void Cable::drawSpan(
 }
 
 
+
 void Cable::drawCableLine(float x) const {
 
     // Lower station -> Tower 1
@@ -81,7 +82,7 @@ void Cable::drawCableLine(float x) const {
         TERMINAL_CABLE_HEIGHT,
         TOWER_1_Z,
         TOWER_CABLE_HEIGHT,
-        0.45f
+        0.25f
     );
 
     // Tower 1 -> Tower 2
@@ -91,7 +92,7 @@ void Cable::drawCableLine(float x) const {
         TOWER_CABLE_HEIGHT,
         TOWER_2_Z,
         TOWER_CABLE_HEIGHT,
-        0.85f
+        0.40f
     );
 
     // Tower 2 -> Upper station
@@ -101,7 +102,7 @@ void Cable::drawCableLine(float x) const {
         TOWER_CABLE_HEIGHT,
         UPPER_STATION_Z,
         TERMINAL_CABLE_HEIGHT,
-        0.45f
+        0.25f
     );
 }
 
