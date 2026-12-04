@@ -25,8 +25,9 @@ This folder belongs to your team alone. Do not change anything outside
 - The idea in one paragraph:
 The plot represents a cable car station built on a flat recreational area. The design includes two main stations connected by an aerial cable car system, with supporting towers, cabins, access elevators, and station facilities. The lower station serves as the main entrance and boarding area, while the upper station represents the destination. Supporting structures and surrounding paths connect the different facilities and help establish a coherent environment.
 
-![alt text](<Screenshot 2026-12-03 at 7.35.40 PM.png>) ![alt text](<Screenshot 2026-12-03 at 8.05.00 PM.png>) ![alt text](<Screenshot 2026-12-03 at 8.06.35 PM.png>)
-
+![Plot Overview](report/plot-overview.png)
+![Entrance View](report/entrance-view.png)
+![Landmark Close-up](report/landmark-closeup.png)
 
 ## Phases
 
@@ -94,77 +95,77 @@ The first three coordinates represent the starting point of the beam, while the 
 
 First, the coordinate differences between the two endpoints are calculated:
 
-\[
+$$
 \begin{aligned}
 dx &= x_2-x_1=0.75-1.35=-0.6\\
 dy &= y_2-y_1=13.2-0.15=13.05\\
 dz &= z_2-z_1=0.65-1.0=-0.35
 \end{aligned}
-\]
+$$
 
 The beam length is calculated using the Euclidean distance formula in three-dimensional space:
 
-\[
+$$
 L=\sqrt{dx^2+dy^2+dz^2}
-\]
+$$
 
-\[
+$$
 L=\sqrt{(-0.6)^2+(13.05)^2+(-0.35)^2}
-\]
+$$
 
-\[
+$$
 \boxed{L\approx13.0685}
-\]
+$$
 
 Next, the horizontal length of the beam is calculated:
 
-\[
+$$
 H=\sqrt{dx^2+dz^2}
-\]
+$$
 
-\[
+$$
 H=\sqrt{(-0.6)^2+(-0.35)^2}
-\]
+$$
 
-\[
+$$
 H\approx0.6946
-\]
+$$
 
 The rotation angle around the Y-axis is calculated as follows:
 
-\[
+$$
 \theta=\operatorname{atan2}(-dz,dx)
-\]
+$$
 
-\[
+$$
 \boxed{\theta\approx149.7436^\circ}
-\]
+$$
 
 The rotation angle around the Z-axis is calculated using:
 
-\[
+$$
 \phi=\operatorname{atan2}(dy,H)
-\]
+$$
 
-\[
+$$
 \boxed{\phi\approx86.9531^\circ}
-\]
+$$
 
 Finally, the beam's center is calculated as the midpoint between its two endpoints:
 
-\[
+$$
 C_x=\frac{x_1+x_2}{2}+x_t=1.05+x_t
-\]
+$$
 
-\[
+$$
 C_y=\frac{y_1+y_2}{2}=6.675
-\]
+$$
 
-\[
+$$
 C_z=\frac{z_1+z_2}{2}+z_t=0.825+z_t
-\]
+$$
 
-Here, \(x_t\) and \(z_t\) represent the tower's position coordinates, obtained from the class member variables `x_` and `z_`.
+Here, $x_t$ and $z_t$ represent the tower's position coordinates, obtained from the class member variables `x_` and `z_`.
 
 ### 3. Representing the Transformation Sequence as Matrix Multiplication
 
@@ -181,15 +182,15 @@ glScalef(length, width, depth);
 
 Therefore, the final transformation matrix is:
 
-\[
+$$
 \boxed{M=T\,R_y(\theta)\,R_z(\phi)\,S}
-\]
+$$
 
 The individual matrices are defined as follows.
 
 **A. Scaling Matrix**
 
-\[
+$$
 S=
 \begin{bmatrix}
 L&0&0&0\\
@@ -197,11 +198,11 @@ L&0&0&0\\
 0&0&d&0\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
 Substituting the selected beam's dimensions:
 
-\[
+$$
 S=
 \begin{bmatrix}
 13.0685&0&0&0\\
@@ -209,13 +210,13 @@ S=
 0&0&0.35&0\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
-This matrix transforms the unit cube into a rectangular beam with a length of \(13.0685\), a width of \(0.35\), and a depth of \(0.35\).
+This matrix transforms the unit cube into a rectangular beam with a length of $13.0685$, a width of $0.35$, and a depth of $0.35$.
 
 **B. Rotation Matrix Around the Z-axis**
 
-\[
+$$
 R_z(\phi)=
 \begin{bmatrix}
 \cos\phi&-\sin\phi&0&0\\
@@ -223,19 +224,19 @@ R_z(\phi)=
 0&0&1&0\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
 For this example:
 
-\[
+$$
 \phi\approx86.9531^\circ
-\]
+$$
 
 This rotation inclines the beam in the XY plane by the calculated angle.
 
 **C. Rotation Matrix Around the Y-axis**
 
-\[
+$$
 R_y(\theta)=
 \begin{bmatrix}
 \cos\theta&0&\sin\theta&0\\
@@ -243,19 +244,19 @@ R_y(\theta)=
 -\sin\theta&0&\cos\theta&0\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
 For this example:
 
-\[
+$$
 \theta\approx149.7436^\circ
-\]
+$$
 
 This rotation adjusts the beam's horizontal orientation according to the differences between the X and Z coordinates of its endpoints.
 
 **D. Translation Matrix**
 
-\[
+$$
 T=
 \begin{bmatrix}
 1&0&0&C_x\\
@@ -263,11 +264,11 @@ T=
 0&0&1&C_z\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
 Substituting the calculated center coordinates:
 
-\[
+$$
 T=
 \begin{bmatrix}
 1&0&0&x_t+1.05\\
@@ -275,7 +276,7 @@ T=
 0&0&1&z_t+0.825\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
 This matrix moves the beam to its calculated center within the tower structure after its dimensions and orientation have been adjusted.
 
@@ -283,16 +284,16 @@ This matrix moves the beam to its calculated center within the tower structure a
 
 The final transformation matrix is:
 
-\[
+$$
 M=T\,R_y(\theta)\,R_z(\phi)\,S
-\]
+$$
 
 In classic OpenGL, each new transformation matrix is post-multiplied onto the current matrix. Consequently, when transformations are applied to a vertex, their effective order is from right to left:
 
-1. First, the scaling matrix \(S\) changes the dimensions of the unit cube to match the beam's dimensions.
-2. Next, the rotation matrix \(R_z(\phi)\) rotates the beam around the Z-axis.
-3. Then, the rotation matrix \(R_y(\theta)\) adjusts the beam's horizontal orientation.
-4. Finally, the translation matrix \(T\) moves the beam to its calculated center.
+1. First, the scaling matrix $S$ changes the dimensions of the unit cube to match the beam's dimensions.
+2. Next, the rotation matrix $R_z(\phi)$ rotates the beam around the Z-axis.
+3. Then, the rotation matrix $R_y(\theta)$ adjusts the beam's horizontal orientation.
+4. Finally, the translation matrix $T$ moves the beam to its calculated center.
 
 Therefore, the order in which the OpenGL transformation functions are written in the code is not the same as the order in which they affect a vertex.
 
@@ -302,6 +303,7 @@ In this example, a unit cube is transformed into an inclined tower leg using a c
 
 The same `drawBeam()` function is also used to create the tower's main legs, diagonal bracing, horizontal cross members, and upper structural components. Thus, a single reusable geometric primitive is used to construct different parts of the tower through different transformations.
 
+---
 
 ## Manual Calculation of a Vertex Coordinate
 
@@ -319,11 +321,11 @@ drawBeam(
 );
 ```
 
-The `drawUnitCube()` function defines the cube in its local coordinate system, where each coordinate ranges from \(-0.5\) to \(0.5\).
+The `drawUnitCube()` function defines the cube in its local coordinate system, where each coordinate ranges from $-0.5$ to $0.5$.
 
 The selected vertex is:
 
-\[
+$$
 v=
 \begin{bmatrix}
 0.5\\
@@ -331,29 +333,29 @@ v=
 0.5\\
 1
 \end{bmatrix}
-\]
+$$
 
 The transformation parameters calculated from the selected beam are:
 
-\[
+$$
 L\approx13.0685
-\]
+$$
 
-\[
+$$
 \theta\approx149.7436^\circ
-\]
+$$
 
-\[
+$$
 \phi\approx86.9531^\circ
-\]
+$$
 
-The beam width and depth are both \(0.35\).
+The beam width and depth are both $0.35$.
 
 ### 2. Applying the Scaling Transformation
 
 The scaling matrix is:
 
-\[
+$$
 S=
 \begin{bmatrix}
 13.0685&0&0&0\\
@@ -361,15 +363,15 @@ S=
 0&0&0.35&0\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
 Applying the scaling transformation:
 
-\[
+$$
 v_1=S\,v
-\]
+$$
 
-\[
+$$
 v_1=
 \begin{bmatrix}
 13.0685&0&0&0\\
@@ -383,11 +385,11 @@ v_1=
 0.5\\
 1
 \end{bmatrix}
-\]
+$$
 
 Therefore:
 
-\[
+$$
 \boxed{
 v_1=
 \begin{bmatrix}
@@ -397,13 +399,13 @@ v_1=
 1
 \end{bmatrix}
 }
-\]
+$$
 
 ### 3. Applying the Rotation Around the Z-axis
 
 The rotation matrix around the Z-axis is:
 
-\[
+$$
 R_z(\phi)=
 \begin{bmatrix}
 \cos\phi&-\sin\phi&0&0\\
@@ -411,11 +413,11 @@ R_z(\phi)=
 0&0&1&0\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
-For \(\phi\approx86.9531^\circ\):
+For $\phi\approx86.9531^\circ$:
 
-\[
+$$
 R_z(\phi)\approx
 \begin{bmatrix}
 0.05315&-0.99859&0&0\\
@@ -423,15 +425,15 @@ R_z(\phi)\approx
 0&0&1&0\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
 The transformed vertex is:
 
-\[
+$$
 v_2=R_z(\phi)\,v_1
-\]
+$$
 
-\[
+$$
 \boxed{
 v_2\approx
 \begin{bmatrix}
@@ -441,13 +443,13 @@ v_2\approx
 1
 \end{bmatrix}
 }
-\]
+$$
 
 ### 4. Applying the Rotation Around the Y-axis
 
 The rotation matrix around the Y-axis is:
 
-\[
+$$
 R_y(\theta)=
 \begin{bmatrix}
 \cos\theta&0&\sin\theta&0\\
@@ -455,11 +457,11 @@ R_y(\theta)=
 -\sin\theta&0&\cos\theta&0\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
-For \(\theta\approx149.7436^\circ\):
+For $\theta\approx149.7436^\circ$:
 
-\[
+$$
 R_y(\theta)\approx
 \begin{bmatrix}
 -0.86378&0&0.50387&0\\
@@ -467,15 +469,15 @@ R_y(\theta)\approx
 -0.50387&0&-0.86378&0\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
 Applying this rotation:
 
-\[
+$$
 v_3=R_y(\theta)\,v_2
-\]
+$$
 
-\[
+$$
 \boxed{
 v_3\approx
 \begin{bmatrix}
@@ -485,7 +487,7 @@ v_3\approx
 1
 \end{bmatrix}
 }
-\]
+$$
 
 ### 5. Applying the Translation Transformation
 
@@ -498,27 +500,27 @@ Tower tower2(0.0f, -16.0f);
 
 For this calculation, the first tower is selected. Therefore:
 
-\[
+$$
 x_t=0,\qquad z_t=4
-\]
+$$
 
 The center of the selected beam is:
 
-\[
+$$
 C_x=\frac{1.35+0.75}{2}+0=1.05
-\]
+$$
 
-\[
+$$
 C_y=\frac{0.15+13.2}{2}=6.675
-\]
+$$
 
-\[
+$$
 C_z=\frac{1.0+0.65}{2}+4=4.825
-\]
+$$
 
 The translation matrix is:
 
-\[
+$$
 T=
 \begin{bmatrix}
 1&0&0&1.05\\
@@ -526,15 +528,15 @@ T=
 0&0&1&4.825\\
 0&0&0&1
 \end{bmatrix}
-\]
+$$
 
 The final vertex coordinate is:
 
-\[
+$$
 v_{\text{final}}=T\,v_3
-\]
+$$
 
-\[
+$$
 v_{\text{final}}\approx
 \begin{bmatrix}
 1&0&0&1.05\\
@@ -548,11 +550,11 @@ v_{\text{final}}\approx
 -0.2381\\
 1
 \end{bmatrix}
-\]
+$$
 
 Thus:
 
-\[
+$$
 \boxed{
 v_{\text{final}}\approx
 \begin{bmatrix}
@@ -562,15 +564,15 @@ v_{\text{final}}\approx
 1
 \end{bmatrix}
 }
-\]
+$$
 
 ### 6. Final Result
 
-The selected vertex initially has local coordinates \((0.5,0.5,0.5)\). After applying scaling, rotation around the Z-axis, rotation around the Y-axis, and translation, its final position in the world coordinate system is approximately:
+The selected vertex initially has local coordinates $(0.5,0.5,0.5)$. After applying scaling, rotation around the Z-axis, rotation around the Y-axis, and translation, its final position in the world coordinate system is approximately:
 
-\[
+$$
 \boxed{(0.9891,\ 13.2093,\ 4.5869)}
-\]
+$$
 
 This calculation illustrates how a vertex of the original unit cube is transformed into its final position as part of the first tower's inclined leg.
 
@@ -653,8 +655,8 @@ This experiment demonstrates that geometric transformations are not commutative:
 
 **Figures:**
 - Figure X. Beam rendered using the original transformation order.
-![alt text](<Screenshot 2026-12-03 at 10.33.34 PM.png>)
+![Original Transformation Order](report/beam-original.png)
 
 - Figure Y. Beam rendered after swapping translation and rotation.
-![alt text](<Screenshot 2026-12-03 at 10.33.01 PM.png>)
+![Swapped Transformation Order](report/beam-swapped.png)
 
